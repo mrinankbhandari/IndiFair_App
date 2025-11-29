@@ -1,0 +1,557 @@
+<!-- IndiFair — Fixed & Functional Single-File Demo -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IndiFair — Fair Price Travel & Packages</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --primary:#0b69b3; --accent:#ff7a18; --muted:#55636a; --card:#fff; }
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,Arial;margin:0;background:#f3f7fb;color:#102027;-webkit-font-smoothing:antialiased;}
+  .container{max-width:1150px;margin:18px auto;padding:18px;}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:68px;height:68px;border-radius:12px;object-fit:cover;box-shadow:0 10px 24px rgba(11,105,179,0.14)}
+  nav{display:flex;gap:10px;align-items:center}
+  nav a{color:var(--primary);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:8px}
+  .pill{background:var(--accent);color:white;padding:8px 12px;border-radius:999px;font-weight:700}
+  .hero{background:url('travel-hero.jpg') center/cover no-repeat;border-radius:14px;padding:80px 30px;color:white;text-shadow:0 2px 14px rgba(0,0,0,0.35);display:flex;flex-direction:column;gap:8px}
+  .hero h1{margin:0;font-size:34px} .hero p{margin:0;font-size:16px;opacity:0.95}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:18px;margin-top:18px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+  .section-title{color:var(--primary);font-weight:800;margin-bottom:8px}
+  input, select, textarea, button {font-family:inherit}
+  input, select, textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #d7e3ee;margin-top:8px}
+  button{background:var(--primary);color:white;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+  button.secondary{background:transparent;border:1px solid #cfe6ff;color:var(--primary)}
+  .muted{color:var(--muted);font-size:13px}
+  .result{background:#f0f8ff;padding:12px;border-radius:8px;margin-top:12px}
+  .item-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed #e6f2ff}
+  .item-row:last-child{border-bottom:0}
+  .item-row img{width:84px;height:64px;object-fit:cover;border-radius:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .flexcol{display:flex;flex-direction:column;gap:8px}
+  .ads{margin:12px 0;border-radius:10px;overflow:hidden}
+  .ads img{width:100%;display:block}
+  .overlay{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:2000}
+  .modal{width:100%;max-width:760px;background:white;border-radius:12px;padding:16px;box-shadow:0 30px 80px rgba(2,6,23,0.3)}
+  .closeBtn{background:transparent;border:0;color:#777;font-weight:700;cursor:pointer;font-size:16px}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-size:13px;padding:20px}
+  .small-muted{font-size:13px;color:#6b7780}
+  pre {white-space:pre-wrap; word-wrap:break-word;}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="logo-removebg-preview.png" alt="IndiFair Logo"> <!-- image: logo.png -->
+        <div>
+          <div style="font-weight:900;color:var(--primary)">IndiFair</div>
+          <div class="muted">Fair Prices • Local Taxi • Package Booking</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#prices">Fair Prices</a>
+        <a href="#planner">Travel Planner</a>
+        <a href="#taxis">Taxis</a>
+        <a href="#hotels">Hotels</a>
+        <div class="pill" id="signinPill" style="cursor:pointer" onclick="openSignin()">Sign in</div>
+      </nav>
+    </header>
+
+    <div class="hero card">
+      <h1 style="color: rgb(88, 60, 159);">Don't get overcharged in India — know the fair price and travel wisely.</h1>. 
+
+      
+      <p style="color:#0b69b3">Find honest vendor rates, local taxi fares, book trusted lodges, and build reliable tour packages.</p>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button onclick="document.getElementById('itemInput').scrollIntoView({behavior:'smooth'})">Check Price</button>
+        <button class="secondary" onclick="document.getElementById('destInput').scrollIntoView({behavior:'smooth'})">Plan Trip</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <main>
+        <!-- Fair Price Checker -->
+        <section id="prices" class="card">
+          <div class="section-title">Fair Price Checker</div>
+          <div class="muted">Search any local item.</div>
+          <div style="margin-top:10px">
+            <input id="itemInput" placeholder="Enter item">
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button onclick="checkPrice()">Check Price</button>
+              <button class="secondary" onclick="showAllCommon()">Common Items</button>
+            </div>
+            <div id="priceResult" class="result" style="display:none"></div>
+          </div>
+
+          <div class="ads" style="margin-top:14px">
+            <img src="ad1.png" alt="Ad1 banner"> <!-- image: ad.jpg -->
+          </div>
+        </section>
+
+        <!-- Taxi & Rikshaw -->
+        <section id="taxis" class="card" style="margin-top:12px">
+          <div class="section-title">Taxi & Rikshaw — Book & Pay In-App</div>
+          <div class="muted">We operate partner taxis — pay through IndiFair. Shared rickshaw option has lower fare.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <input id="taxiFrom" placeholder="From (e.g., Airport, Station)">
+            <input id="taxiTo" placeholder="To (e.g., Hotel, Mall)">
+            <select id="vehicleType" style="grid-column:1/3">
+              <option value="taxi">Private Taxi (AC Car)</option>
+              <option value="cab">Cab (App)</option>
+              <option value="rickshaw">Private Rickshaw</option>
+              <option value="shared_rickshaw">Shared Rickshaw (Economy)</option>
+            </select>
+            <div style="grid-column:1/3;display:flex;gap:8px">
+              <button onclick="calculateTaxi()">Estimate & Book</button>
+              <button class="secondary" onclick="simulatePay()">Pay In-App</button>
+            </div>
+          </div>
+          <div id="taxiResult" class="result" style="display:none"></div>
+          <div style="margin-top:12px" class="ads"><img src="taxi.jpg" alt="Taxi Ad"> <!-- image: taxi_ad.jpg --></div>
+        </section>
+
+        <!-- Hotels & Restaurants -->
+        <section id="hotels" class="card" style="margin-top:12px">
+          <div class="section-title">Lodges & Restaurants (Partnered)</div>
+          <div class="muted">Only trusted partner lodges — book through IndiFair to ensure fair rates.</div>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <input id="hotelLocation" placeholder="Enter City">
+            <button onclick="showHotels()">Find Lodges</button>
+          </div>
+
+          <div id="hotelResult" class="result" style="display:none"></div>
+          <div style="margin-top:12px" class="ads"><img src="hotel_ad.png" alt="Hotel Ad"> <!-- image: hotel_ad.jpg --></div>
+        </section>
+
+        <!-- Travel Planner -->
+        <section id="planner" class="card" style="margin-top:12px">
+          <div class="section-title">Smart Travel Planner </div>
+          <div class="muted">We propose a reliable itinerary for your perfect trip.</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <input id="destInput" placeholder="Enter destination ">
+            <input id="stateSelect" placeholder="Or state (optional)">
+            <input id="budget" type="number" placeholder="Budget (INR)">
+            <input id="days" type="number" placeholder="Days">
+            <input id="members" type="number" placeholder="Members">
+            <div style="grid-column:1/3;display:flex;gap:8px">
+              <button onclick="generatePlan()">Generate Plan</button>
+            </div>
+          </div>
+
+          <div id="travelResult" class="result" style="display:none"></div>
+          <div style="margin-top:12px" class="ads"><img src="ad2.png" alt="Ad banner 2"> <!-- image: ad.jpg --></div>
+        </section>
+      </main>
+
+      <!-- RIGHT (sidebar) -->
+      <aside>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800">Your Profile</div>
+            <div class="small-muted">Local</div>
+          </div>
+          <div id="profileView" style="margin-top:10px" class="muted">Not signed in</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button onclick="openSignin()">Sign in</button>
+            <button class="secondary" onclick="clearProfile()">Clear</button>
+          </div>
+          <hr style="margin:12px 0" />
+          <div style="font-weight:800">Quick Connect</div>
+          <div class="muted" style="margin-top:6px">Package Enquiries</div>
+          <div style="margin-top:8px">
+            <div style="font-weight:900">Call Us: +91 88888 00000</div>
+            <div class="muted">Available 9:00 - 21:00</div>
+            <button style="margin-top:8px" onclick="alert('Calling +91 88888 00000')">Call Now</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800">Turn On Location</div>
+            <div class="muted">Allow to show nearby taxis / hotels</div>
+          </div>
+          <div style="margin-top:10px">
+            <button onclick="requestLocation()">Enable Location</button>
+            <div id="locStatus" class="muted" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="font-weight:800">Featured Restaurants</div>
+          <div id="restList" style="margin-top:10px"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>© 2025 IndiFair —. All bookings/payments simulated for presentation.</footer>
+  </div>
+
+  <!-- SIGN-IN / PROFILE MODAL -->
+  <div id="modalSignin" class="overlay" role="dialog" aria-hidden="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:900">Sign in / Profile</div>
+        <button class="closeBtn" onclick="closeSignin()">✕</button>
+      </div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input id="pfName" placeholder="Full name">
+        <input id="pfPhone" placeholder="Phone">
+        <input id="pfEmail" placeholder="Email (optional)">
+        <input id="pfCountry" placeholder="Country">
+        <div style="grid-column:1/3">
+          <label>Emergency contact (optional)</label>
+          <input id="pfEmergency" placeholder="Relative phone">
+        </div>
+        <div style="grid-column:1/3;display:flex;justify-content:flex-end;gap:8px">
+          <button class="secondary" onclick="closeSignin()">Cancel</button>
+          <button onclick="saveProfile()">Save Profile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* =================== Demo Data =================== */
+const fairPrices = {
+  "coconut water": "₹30 – ₹50",
+  "shawl": "₹300 – ₹500",
+  "auto rickshaw": "₹20 per km",
+  "water bottle": "₹20 – ₹30",
+  "tea": "₹10 – ₹20",
+  "street sandwich": "₹30 – ₹60",
+  "maggi": "₹30 – ₹60",
+  "handicraft shawl": "₹400 – ₹1200"
+};
+
+const restaurants = [
+  {id:1,name:"Local Dhaba",city:"Manali",image:"restaurant.png",price:"₹150 avg"},
+  {id:2,name:"Mountain Thali",city:"Manali",image:"restaurant2.png",price:"₹200 avg"},
+  {id:3,name:"Cafe Peaks",city:"Shimla",image:"restaurant3.png",price:"₹250 avg"}
+];
+
+/* =================== Utilities =================== */
+function showEl(id){ const e=document.getElementById(id); if(e) e.style.display='block'; }
+function hideEl(id){ const e=document.getElementById(id); if(e) e.style.display='none'; }
+
+/* =================== PROFILE / SIGNIN =================== */
+function openSignin(){ document.getElementById('modalSignin').style.display='flex'; document.getElementById('modalSignin').setAttribute('aria-hidden','false'); }
+function closeSignin(){ document.getElementById('modalSignin').style.display='none'; document.getElementById('modalSignin').setAttribute('aria-hidden','true'); }
+
+function saveProfile(){
+  const p = {
+    name: document.getElementById('pfName').value||'Guest',
+    phone: document.getElementById('pfPhone').value||'',
+    email: document.getElementById('pfEmail').value||'',
+    country: document.getElementById('pfCountry').value||'',
+    emergency: document.getElementById('pfEmergency').value||''
+  };
+  localStorage.setItem('indifair_profile', JSON.stringify(p));
+  renderProfile();
+  closeSignin();
+  alert('Profile saved.');
+}
+function renderProfile(){
+  const raw = localStorage.getItem('indifair_profile');
+  if(!raw){ document.getElementById('profileView').innerText='Not signed in'; return; }
+  const p = JSON.parse(raw);
+  document.getElementById('profileView').innerHTML = `<div style="font-weight:800">${p.name}</div><div class="muted">${p.phone || p.email}</div><div class="small-muted">Country: ${p.country || 'N/A'}</div>`;
+}
+function clearProfile(){ localStorage.removeItem('indifair_profile'); renderProfile(); alert('Local profile cleared'); }
+renderProfile();
+
+/* =================== FAIR PRICE CHECKER =================== */
+function checkPrice(){
+  const item = (document.getElementById('itemInput').value || '').trim().toLowerCase();
+  const out = document.getElementById('priceResult');
+  if(!item){ alert('Type an item name (e.g., coconut water)'); return; }
+  if(fairPrices[item]){
+    out.style.display='block';
+    out.innerHTML = `<div style="font-weight:800">Fair price for "${escapeHtml(item)}"</div>
+      <div style="margin-top:8px;font-size:18px">${fairPrices[item]}</div>
+      <div style="margin-top:8px;color:#b21a1a;font-weight:800">⚠ Do NOT pay above this range</div>
+      <div style="margin-top:10px"><button onclick="reportHighPrice('${escapeHtml(item)}')">Report Overcharge</button></div>`;
+  } else {
+    out.style.display='block';
+    out.innerHTML = `<div class="muted">Item not in quick database. Try suggestions below or use a common phrase (e.g., tea, water bottle).</div>
+      <div style="margin-top:10px"><button onclick="showAllCommon()">Show common items</button></div>`;
+  }
+}
+function showAllCommon(){
+  const out = document.getElementById('priceResult');
+  out.style.display='block';
+  out.innerHTML = '<div style="font-weight:800;margin-bottom:8px">Common Items</div>';
+  Object.keys(fairPrices).forEach(k=>{
+    out.innerHTML += `<div style="padding:6px 0;border-top:1px dashed #e6f2ff"><b>${escapeHtml(k)}</b> — ${fairPrices[k]}</div>`;
+  });
+}
+function reportHighPrice(item){
+  alert(`Reported that a vendor charged above fair rate for ${item}. (report submitted)`);
+}
+
+/* =================== TAXI & RICKSHAW =================== */
+function calculateTaxi(){
+  const from = document.getElementById('taxiFrom').value.trim();
+  const to = document.getElementById('taxiTo').value.trim();
+  const type = document.getElementById('vehicleType').value;
+  const out = document.getElementById('taxiResult');
+  if(!from || !to){ alert('Enter both from and to'); return; }
+
+  // simple distance simulation based on random (DEMO)
+  const dist = Math.max(1, Math.round(Math.abs(from.length - to.length) + Math.random()*10));
+  let baseRate = 30;
+  let multiplier = 1;
+  let label = 'Private Taxi';
+  if(type === 'taxi'){ baseRate = 20; multiplier = 1.0; label = 'Private Taxi (AC)'; }
+  if(type === 'cab'){ baseRate = 18; multiplier = 1.15; label = 'App Cab'; }
+  if(type === 'rickshaw'){ baseRate = 12; multiplier = 0.9; label = 'Private Rickshaw'; }
+  if(type === 'shared_rickshaw'){ baseRate = 8; multiplier = 0.6; label = 'Shared Rickshaw (per person)'; }
+
+  const est = Math.round(dist * baseRate * multiplier);
+  out.style.display='block';
+  out.innerHTML = `<div style="font-weight:800">${label} — Estimated Fare</div>
+    <div style="margin-top:8px">Distance (approx): <b>${dist} km</b></div>
+    <div style="margin-top:8px;font-size:18px">Fair Range: <b>₹${est} – ₹${est + Math.round(est*0.25)}</b></div>
+    <div style="margin-top:8px"><img src="map.png" alt="Map preview" style="width:100%;border-radius:8px"></div>
+    <div style="margin-top:8px;display:flex;gap:8px"><button onclick="bookTaxi('${escapeHtml(label)}', ${est})">Book Taxi</button>
+    <button class="secondary" onclick="simulatePay()">Pay Now</button></div>`;
+
+  if(type === 'shared_rickshaw'){
+    out.innerHTML += `<div style="margin-top:8px;color:green;font-weight:800">Shared ride — lower per-person fare</div>`;
+  }
+}
+
+function bookTaxi(type, fare){
+  const name = (JSON.parse(localStorage.getItem('indifair_profile')||'null')||{}).name || 'Guest';
+  alert(`Booking confirmed: ${type}\nFare approx ₹${fare}\nPassenger: ${name}\nDriver contact: +91-99999-11111`);
+}
+function simulatePay(){ alert('Opening payment gateway — payment simulated.'); }
+
+/* =================== HOTELS & RESTAURANTS =================== */
+function showHotels(){
+  const city = document.getElementById('hotelLocation').value.trim();
+  if(!city) return alert('Enter city name');
+  const out = document.getElementById('hotelResult');
+  out.style.display='block';
+
+  out.innerHTML = `<div style="font-weight:800">Partner Lodges in ${escapeHtml(city)}</div>
+    <div style="margin-top:8px" class="item-row">
+      <img src="hotel-room.png" alt="Budget Lodge">
+      <div><div style="font-weight:800">Budget Lodge</div><div class="muted">₹800/night • Basic • In app booking</div></div>
+      <div style="margin-left:auto"><button onclick="bookHotel('Budget Lodge',800,'${escapeHtml(city)}')">Book</button></div>
+    </div>
+    <div class="item-row">
+      <img src="hotel2.png" alt="Comfort Inn">
+      <div><div style="font-weight:800">Comfort Inn</div><div class="muted">₹1200/night • AC • Free breakfast</div></div>
+      <div style="margin-left:auto"><button onclick="bookHotel('Comfort Inn',1200,'${escapeHtml(city)}')">Book</button></div>
+    </div>
+    <div class="item-row">
+      <img src="hotel3.png" alt="Traveller's Stay">
+      <div><div style="font-weight:800">Traveller's Stay</div><div class="muted">₹1500/night • Good location</div></div>
+      <div style="margin-left:auto"><button onclick="bookHotel('Traveller\\'s Stay',1500,'${escapeHtml(city)}')">Book</button></div>
+    </div>`;
+
+  // restaurants in same city (demo)
+  let restHTML = '<div style="margin-top:10px;font-weight:800">Nearby Restaurants</div>';
+  restaurants.filter(r => r.city.toLowerCase().includes(city.toLowerCase())).forEach(r=>{
+    restHTML += `<div class="item-row"><img src="${r.image}" alt="${r.name}"><div><div style="font-weight:700">${r.name}</div><div class="muted">${r.price}</div></div><div style="margin-left:auto"><button onclick="contactRestaurant('${escapeHtml(r.name)}')">Contact</button></div></div>`;
+  });
+  if(restHTML) out.innerHTML += restHTML;
+}
+
+function bookHotel(name,price,city){
+  alert(`Hotel booking: ${name} in ${city}\nRate: ₹${price}/night\nBooking through IndiFair.`);
+}
+function contactRestaurant(name){
+  alert(`Opening chat with ${name}.`);
+}
+
+/* =================== TRAVEL PLANNER (AI-like DEMO) =================== */
+function generatePlan(){
+  const dest = (document.getElementById('destInput').value || '').trim();
+  const state = (document.getElementById('stateSelect').value || '').trim();
+  const budget = Number(document.getElementById('budget').value);
+  const days = Number(document.getElementById('days').value);
+  const members = Number(document.getElementById('members').value);
+  const out = document.getElementById('travelResult');
+
+  if(!dest && !state){ alert('Enter a destination city or state'); return; }
+  if(!budget || !days || !members){ alert('Fill budget, days and members'); return; }
+
+  const locationQuery = dest || state;
+
+  // If user explicitly typed Manali (case-insensitive) -> generate full static itinerary
+  if(/manali/i.test(locationQuery)){
+    // For presentation: require days >=5 for full itinerary; but if user asked for 10 days and budget 20000, we produce the full plan
+    if(days < 5){
+      out.style.display='block';
+      out.innerHTML = `<div style="font-weight:800;color:#b21a1a">Trip not recommended</div>
+        <div class="muted">Manali & Rohtang region usually needs minimum 5–7 days. For ${days} day(s), consider local city tours instead.</div>
+        <div style="margin-top:8px;font-weight:800">Suggested 1–2 day alternatives</div><ul><li>Manali local stroll & Hadimba Temple</li><li>Solang Valley half-day</li></ul>`;
+      return;
+    }
+
+    // Build the static day-by-day itinerary for Manali (presentation-ready)
+    out.style.display='block';
+    out.innerHTML = `<div style="font-weight:900;font-size:18px;margin-bottom:6px">Manali — Sample ${days}-day Itinerary</div>
+      <div class="muted">Budget: ₹${budget} • Members: ${members} • All bookings via IndiFair</div>
+      <div style="margin-top:10px">`;
+
+    // Day 0: Chandigarh arrival (example)
+    out.innerHTML += renderDay('Day 0 — Arrive Chandigarh', [
+      'Arrive at Chandigarh Railway Station / Chandigarh Airport.',
+      'Meet IndiFair representative who will brief the group and check documents.',
+      'Board a comfortable IndiFair taxi to reach Shimla / Kullu region (depending on selected route).'
+    ], 'chandigarh.png');
+
+    out.innerHTML += renderDay('Day 1 — Chandigarh → Shimla / En route', [
+      'Early morning departure toward Shimla/Kullu highway.',
+      'Scenic stops at viewpoints, lunch at a trusted partner restaurant.',
+      'Overnight at a partnered lodge near Shimla (In-app booked).'
+    ], 'shimla.png');
+
+    out.innerHTML += renderDay('Day 2 — Shimla Sightseeing and transit to Manali', [
+      'Visit Ridge, Mall Road (Shimla), Jakhu Temple (if desired).',
+      'Post lunch, depart for Manali via NH—approx 8–10 hours depending on route.',
+      'Check-in at partnered lodge in Manali on arrival.'
+    ], 'ridge.png');
+
+    out.innerHTML += renderDay('Day 3 — Manali Local: Hadimba Temple & Mall Road', [
+      'Visit Hadimba Temple, stroll Mall Road, local cafes and shops.',
+      'Evening: IndiFair recommended dinner at "Mountain Thali" (partner).'
+    ], 'hadimba.png');
+
+    out.innerHTML += renderDay('Day 4 — Solang Valley (Adventure Day)', [
+      'Day trip to Solang Valley: optional activities — paragliding, ropeway, zorbing (charges extra).',
+      'Return to Manali by evening.'
+    ], 'solang.png');
+
+    out.innerHTML += renderDay('Day 5 — Rohtang Pass Excursion (seasonal)', [
+      'Early departure to Rohtang Pass (seasonal & permit required).',
+      'Snow activities and photography; return to Manali by evening.'
+    ], 'rohtang.png');
+
+    // middle days: relaxation / optional
+    if(days >= 6){
+      out.innerHTML += renderDay('Day 6 — Naggar / Art Trail', [
+        'Visit Naggar Castle, Nicholas Roerich Art Gallery, quiet village walks.',
+        'Evening at leisure.'
+      ], 'naggar.png');
+    }
+    if(days >= 7){
+      out.innerHTML += renderDay('Day 7 — Vashisht & Hot Springs', [
+        'Visit Vashisht Temple and hot springs; relax & enjoy local cuisine.'
+      ], 'vashisht.png');
+    }
+    if(days >= 8){
+      out.innerHTML += renderDay('Day 8 — Optional Adventure / Local Culture', [
+        'Choice of river rafting (seasonal) or nature treks; local homestay visit.'
+      ], 'adventure.png');
+    }
+    if(days >= 9){
+      out.innerHTML += renderDay('Day 9 — Shopping & Packing', [
+        'Local market shopping — we will show fair prices for common souvenirs before purchase.',
+        'Pack, rest and prepare for return journey.'
+      ], 'shopping.png');
+    }
+    out.innerHTML += renderDay(`Day ${days} — Return Transit to Chandigarh / Departure`, [
+      'Checkout and drive back to Chandigarh / nearest departure point.',
+      'End of IndiFair package. Our representative helps with boarding.'
+    ], 'departure.png');
+
+    out.innerHTML += `</div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button onclick="bookPackage('Manali', ${days}, ${budget}, ${members})">Book your package</button>
+        <button class="secondary" onclick="contactTeam()">Contact Package Team</button>
+      </div>
+      <div style="margin-top:12px" class="muted">Note: Actual timings & availability depend on season and permits.</div>`;
+    return;
+  }
+
+  // Generic planner fallback
+  out.style.display='block';
+  out.innerHTML = `<div style="font-weight:900">Suggested ${days}-day plan for ${escapeHtml(locationQuery)}</div>
+    <div class="muted">Includes hotels, local taxi, tours. All bookings by IndiFair.</div>
+    <ul style="margin-top:10px">`;
+  for(let i=1;i<=days;i++){
+    out.innerHTML += `<li><b>Day ${i}:</b> Local sightseeing & activities</li>`;
+  }
+  out.innerHTML += `</ul><div style="margin-top:8px;display:flex;gap:8px"><button onclick="bookPackage('${escapeHtml(locationQuery)}', ${days}, ${budget}, ${members})">Book your package</button><button class="secondary" onclick="contactTeam()">Contact Team</button></div>`;
+}
+
+/* helper to render day block with image */
+function renderDay(title, bullets, image){
+  // image fallback to placeholder when not available
+  const img = image || 'placeholder.jpg';
+  let html = `<div style="margin-top:10px;padding:10px;border-radius:8px;background:#fff;border:1px solid #eef9ff">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="flex:1">
+        <div style="font-weight:800">${escapeHtml(title)}</div>
+        <ul style="margin:8px 0">`;
+  bullets.forEach(b => html += `<li>${escapeHtml(b)}</li>`);
+  html += `</ul></div><div style="width:190px"><img src="${img}" alt="${escapeHtml(title)}" style="width:100%;height:120px;object-fit:cover;border-radius:8px"></div></div></div>`;
+  return html;
+}
+
+/* Demo helper: prefill Manali example */
+function Manali(){
+  document.getElementById('destInput').value='Manali';
+  document.getElementById('budget').value='20000';
+  document.getElementById('days').value='10';
+  document.getElementById('members').value='2';
+  generatePlan();
+}
+
+/* =================== BOOKING & CONTACTS =================== */
+function bookPackage(location, days, budget, members){
+  const profile = JSON.parse(localStorage.getItem('indifair_profile')||'null');
+  const name = profile?.name || 'Guest';
+  alert(`Package booking:\nLocation: ${location}\nDays: ${days}\nMembers: ${members}\nBudget: ₹${budget}\nBooked by: ${name}\nOur team will contact you: +91 88888 00000 `);
+}
+function contactTeam(){ alert('Contacting IndiFair package team : +91 88888 00000'); }
+
+/* =================== LOCATION =================== */
+function requestLocation(){
+  const status = document.getElementById('locStatus');
+  if(!navigator.geolocation){ status.innerText='Geolocation not supported in this browser.'; return; }
+  status.innerText='Requesting location...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(4), lon = pos.coords.longitude.toFixed(4);
+    status.innerHTML = `Location enabled: ${lat}, ${lon}`;
+  }, err => {
+    status.innerText = 'Location permission denied or unavailable.';
+  });
+}
+
+/* =================== RESTAURANTS (sidebar) =================== */
+function renderRestaurants(){
+  const list = document.getElementById('restList');
+  list.innerHTML = '';
+  restaurants.forEach(r=>{
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    div.innerHTML = `<img src="${r.image}" alt="${r.name}"><div><div style="font-weight:800">${r.name}</div><div class="muted">${r.city} • ${r.price}</div></div><div style="margin-left:auto"><button onclick="contactRestaurant('${escapeHtml(r.name)}')">Contact</button></div>`;
+    list.appendChild(div);
+  });
+}
+renderRestaurants();
+
+/* =================== INITIAL UI SETUP =================== */
+hideAllResults();
+function hideAllResults(){
+  hideEl('priceResult'); hideEl('taxiResult'); hideEl('hotelResult'); hideEl('travelResult');
+}
+
+/* =================== Misc demo helpers =================== */
+function contactRestaurant(name){ alert(`Chat launched with ${name}.`); }
+function escapeHtml(unsafe) { return String(unsafe).replace(/[&<>"'`=\/]/g, function (s) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#47;','`':'&#96;','=':'&#61;'}[s]; }); }
+</script>
+</body>
+</html>
